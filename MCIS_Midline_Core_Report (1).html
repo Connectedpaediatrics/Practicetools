@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MCIS – Midline & Core Integration Screen</title>
+<style>
+  :root{
+    --blue:#4dafee; --navy:#284389; --purple:#8d4eaa;
+    --bg:#f5f8ff; --card:#ffffff; --text:#0f1b2d; --muted:#5a6a85; --line:#e3eaf7;
+    --green:#1fbf75; --yellow:#f7c948; --orange:#f59f2a; --red:#e64b3c;
+    --shadow:0 10px 28px rgba(15,27,45,.10); --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,var(--bg),#fff 65%);color:var(--text)}
+  .wrap{max-width:1150px;margin:22px auto 48px;padding:0 16px}
+  .topbar{
+    background:linear-gradient(90deg,var(--navy),#1f3165);
+    color:#fff;border-radius:var(--radius);padding:16px 16px;box-shadow:var(--shadow);
+    display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap
+  }
+  .brand{display:flex;gap:12px;align-items:center}
+  .mark{width:44px;height:44px;border-radius:14px;background:radial-gradient(circle at 30% 30%,var(--blue),var(--purple))}
+  h1{font-size:18px;margin:0;letter-spacing:.2px}
+  .subtitle{margin:2px 0 0;color:rgba(255,255,255,.82);font-size:13px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer;user-select:none}
+  .btn.primary{background:var(--blue);color:#07344f}
+  .btn.dark{background:rgba(255,255,255,.14);color:#fff}
+  .btn.outline{background:transparent;border:2px solid rgba(255,255,255,.25);color:#fff}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:16px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+  .cardhead{padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbfdff);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .cardhead h2{margin:0;font-size:15px;color:var(--navy)}
+  .sub{margin-top:3px;color:var(--muted);font-size:12.5px}
+  .cardbody{padding:14px 16px 16px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
+  label{display:block;font-size:12px;color:var(--muted);font-weight:800;margin-bottom:4px}
+  input,select,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:14px;outline:none;background:#fff}
+  textarea{min-height:64px;resize:vertical}
+  .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;background:#f0f5ff;border:1px solid var(--line);font-size:12.5px;color:var(--navy);font-weight:900;white-space:nowrap}
+  .pill small{font-weight:800;color:var(--muted)}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12.5px}
+  .dot{width:10px;height:10px;border-radius:999px;display:inline-block;margin-right:6px}
+  .dG{background:var(--green)} .dY{background:var(--yellow)} .dO{background:var(--orange)} .dR{background:var(--red)}
+  .test{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:linear-gradient(180deg,#fff,#fbfdff)}
+  .test h3{margin:0;font-size:14px;color:var(--navy)}
+  .hint{margin-top:4px;color:var(--muted);font-size:12.5px;line-height:1.3}
+  .expect{margin-top:8px;padding:8px 10px;border-radius:12px;background:#f7fbff;border:1px dashed #cfe3fb;color:#26456b;font-size:12.5px}
+  .scoreRow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .scoreBtns{display:flex;gap:8px;flex-wrap:wrap}
+  .scoreBtn{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:900;cursor:pointer}
+  .scoreBtn[data-active="true"]{border-color:rgba(0,0,0,.12)}
+  .badge{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid var(--line);background:#fff;color:var(--muted);white-space:nowrap}
+  .bGreen{background:rgba(31,191,117,.14);border-color:rgba(31,191,117,.35);color:#0b5a3c}
+  .bYellow{background:rgba(247,201,72,.20);border-color:rgba(247,201,72,.45);color:#6a4c00}
+  .bOrange{background:rgba(245,159,42,.20);border-color:rgba(245,159,42,.45);color:#6a3300}
+  .bRed{background:rgba(230,75,60,.18);border-color:rgba(230,75,60,.45);color:#6a0f0a}
+  .barWrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin-top:10px}
+  .bar{height:14px;width:0%;background:var(--green);transition:width .25s ease}
+  .hr{height:1px;background:var(--line);margin:10px 0}
+  .reportPreview{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px;min-height:180px}
+  .muted{color:var(--muted);font-size:12.5px}
+  @media print{
+    body{background:#fff}
+    .topbar,.actions,.grid .card:first-child{display:none !important}
+    .wrap{margin:0;padding:0}
+    .card{box-shadow:none;border:0}
+    .reportPreview{border:0;padding:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"></div>
+      <div>
+        <h1>Midline & Core Integration Screen (MCIS)</h1>
+        <div class="subtitle">Core Control Index • Age expectations • Downloadable report</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn outline" id="btnReset" type="button">Reset</button>
+      <button class="btn dark" id="btnGenerate" type="button">Generate report</button>
+      <button class="btn primary" id="btnDownload" type="button">Download report</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="cardhead">
+        <div>
+          <h2>Assessment entry</h2>
+          <div class="sub">0 = Green • 1 = Yellow • 2 = Orange • 3 = Red</div>
+        </div>
+        <div class="pill"><span id="cciPill">CCI: 0 / 27</span><small id="sevPill">Green</small></div>
+      </div>
+      <div class="cardbody">
+        <div class="row">
+          <div>
+            <label>Chiropractor</label>
+            <input id="chiroName" placeholder="e.g., Mike Marinus"/>
+          </div>
+          <div>
+            <label>Patient</label>
+            <input id="patientName" placeholder="e.g., Jamie Smith"/>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Date (device)</label>
+            <input id="assessDate" type="date"/>
+          </div>
+          <div>
+            <label>Date of birth (DOB)</label>
+            <input id="dob" type="date"/>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Age (auto)</label>
+            <input id="ageText" readonly/>
+          </div>
+          <div>
+            <label>Age band</label>
+            <select id="ageBand"></select>
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><span class="dot dG"></span>0 Green</span>
+          <span><span class="dot dY"></span>1 Yellow</span>
+          <span><span class="dot dO"></span>2 Orange</span>
+          <span><span class="dot dR"></span>3 Red</span>
+        </div>
+
+        <div class="hr"></div>
+        <div id="tests"></div>
+
+        <div class="hr"></div>
+        <label>Overall notes (optional)</label>
+        <textarea id="overallNotes" placeholder="Add key observations, asymmetries, and clinical context..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">
+        <div>
+          <h2>Report preview</h2>
+          <div class="sub">Generate to update. Download saves an HTML report (printable).</div>
+        </div>
+        <div class="badge" id="overallBadge">Overall: Green</div>
+      </div>
+      <div style="padding:14px 16px 16px">
+        <div class="muted">Core Control Index (CCI) severity</div>
+        <div class="barWrap"><div class="bar" id="sevBar"></div></div>
+        <div class="muted" id="bandText" style="margin-top:10px;"></div>
+        <div class="hr"></div>
+        <div class="reportPreview" id="reportPreview">
+          <div class="muted">Click <b>Generate report</b> to preview your formatted report here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id)=>document.getElementById(id);
+  const bands = ["0–3 months","3–6 months","6–9 months","9–12 months","12–24 months","2–4 years"];
+
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+
+  function calcAge(dobISO, refISO){
+    if(!dobISO) return null;
+    const dob=new Date(dobISO+"T00:00:00");
+    const ref=new Date((refISO||todayISO())+"T00:00:00");
+    if(isNaN(dob)||isNaN(ref)) return null;
+    if(ref<dob) return {years:0,months:0,totalMonths:0};
+
+    let years=ref.getFullYear()-dob.getFullYear();
+    let months=ref.getMonth()-dob.getMonth();
+    let days=ref.getDate()-dob.getDate();
+    if(days<0) months-=1;
+    if(months<0){ years-=1; months+=12; }
+    return {years,months,totalMonths:years*12+months};
+  }
+
+  function pickBand(totalMonths){
+    if(totalMonths==null) return "3–6 months";
+    if(totalMonths<=3) return "0–3 months";
+    if(totalMonths<=6) return "3–6 months";
+    if(totalMonths<=9) return "6–9 months";
+    if(totalMonths<=12) return "9–12 months";
+    if(totalMonths<=24) return "12–24 months";
+    return "2–4 years";
+  }
+
+  function sevFromTotal(total){
+    if(total<=5) return {label:"Green", cls:"bGreen", color:"var(--green)", pct:25};
+    if(total<=12) return {label:"Yellow", cls:"bYellow", color:"var(--yellow)", pct:50};
+    if(total<=19) return {label:"Orange", cls:"bOrange", color:"var(--orange)", pct:75};
+    return {label:"Red", cls:"bRed", color:"var(--red)", pct:100};
+  }
+
+  function interpretation(total){
+    const s=sevFromTotal(total).label;
+    if(s==="Green") return "Core-midline organisation appears age-appropriate. Focus is progression and resilience (midline → diagonals → transitions).";
+    if(s==="Yellow") return "Mild disruption or asymmetry of midline control. Expect quick wins with diagonal pattern work and improved stacking.";
+    if(s==="Orange") return "Moderate disruption of core catch and diagonal organisation. The child may compensate into extension bracing or collapse—prioritise foundations before higher-level transitions.";
+    return "Significant limitation of midline organisation and core catch. Build foundations (stacking, righting, prone support) before advanced skills; consider broader drivers (tone strategy, asymmetry, vestibular/pressure regulation).";
+  }
+
+  const TESTS = [
+    {
+      id:"pullToSit",
+      title:"Pull-to-sit: Head–Trunk Synergy",
+      hint:"Chin tuck, reduced head lag, segmental trunk control. Watch for hinge/collapse, rib flare, extension bracing.",
+      expects:{
+        "0–3 months":"Emerging head participation; brief lag can be normal early. By late 3 months: attempts at chin tuck with improving control.",
+        "3–6 months":"Minimal head lag with smoother flexor synergy; less shoulder shrug and rib flare/arching.",
+        "6–9 months":"Clean head lead and segmental trunk control (persistent lag suggests core organisation issues).",
+        "9–12 months":"Consistently clean (if abnormal, often compensation: tone/asymmetry/vestibular).",
+        "12–24 months":"Should be clean; observe strategy (brace vs control).",
+        "2–4 years":"Should be clean; observe strategy (brace vs control)."
+      }
+    },
+    {
+      id:"sideTiltR",
+      title:"45° Side Tilt Right: Lateral Righting / Core Catch",
+      hint:"Sitting supported (or standing for older): tilt 45° right. Look for head righting, trunk catch/shortening, pelvic organisation.",
+      expects:{
+        "0–3 months":"Variable; prioritise symmetry and head attempt. Big asymmetry matters most.",
+        "3–6 months":"Clearer head righting with emerging trunk catch; reduced collapse.",
+        "6–9 months":"Fast righting + trunk catch; pelvis stays organised.",
+        "9–12 months":"Reliable righting and catch; minimal asymmetry.",
+        "12–24 months":"Manages righting without excessive arm reactions in play demands.",
+        "2–4 years":"Stable righting with controlled posture and minimal flailing."
+      }
+    },
+    {
+      id:"sideTiltL",
+      title:"45° Side Tilt Left: Lateral Righting / Core Catch",
+      hint:"As above, tilt 45° left. Compare right vs left.",
+      expects:{
+        "0–3 months":"Variable; compare sides and look for emerging symmetry.",
+        "3–6 months":"Clearer head righting with emerging trunk catch; reduced collapse.",
+        "6–9 months":"Fast righting + trunk catch; pelvis stays organised.",
+        "9–12 months":"Reliable righting; minimal asymmetry.",
+        "12–24 months":"Stable righting in seated/standing play demands.",
+        "2–4 years":"Stable righting with controlled posture."
+      }
+    },
+    {
+      id:"proneShift",
+      title:"Prone Weight Shift: Shoulder Girdle + Diagonal Access",
+      hint:"In prone on forearms/hands: encourage reach/shift. Load one side while reaching without face-planting or starfish extension.",
+      expects:{
+        "0–3 months":"Tolerates prone with emerging forearm support and subtle weight shifts.",
+        "3–6 months":"Stable support with reaching that includes weight shift; less extension bracing.",
+        "6–9 months":"Shifting is easy; supports pivots/transitions toward crawling.",
+        "9–12 months":"Automatic shifting with free reach/pivot; good trunk–pelvis linkage.",
+        "12–24 months":"Strong upper-quarter support for climbing and play.",
+        "2–4 years":"Robust upper-quarter support for climbing, crawling games, wheelbarrow/bear play."
+      }
+    },
+    {
+      id:"rollLR",
+      title:"Rolling: Left → Right (segmental vs log roll)",
+      hint:"Head initiates, ribcage follows pelvis (segmental), diagonal sling use, smooth symmetry.",
+      expects:{
+        "0–3 months":"Rolling may not be present; look for pre-rolling (head turn → trunk follows → pelvic participation).",
+        "3–6 months":"Rolling emerges; segmental pattern preferred over flopping.",
+        "6–9 months":"Easy both ways; minimal asymmetry.",
+        "9–12 months":"Clean, efficient rolling (deficits often reflect vestibular/tone strategy).",
+        "12–24 months":"Should be clean; observe symmetry/avoidance.",
+        "2–4 years":"Should be clean; observe symmetry/avoidance."
+      }
+    },
+    {
+      id:"rollRL",
+      title:"Rolling: Right → Left (segmental vs log roll)",
+      hint:"Compare directions for asymmetry (one-way rolling is common and clinically meaningful).",
+      expects:{
+        "0–3 months":"Look for emerging segmental pre-rolling and symmetry.",
+        "3–6 months":"Rolling emerges with segmental pattern.",
+        "6–9 months":"Easy both ways; minimal asymmetry.",
+        "9–12 months":"Clean, efficient rolling.",
+        "12–24 months":"Should be clean; observe symmetry/avoidance.",
+        "2–4 years":"Should be clean; observe symmetry/avoidance."
+      }
+    },
+    {
+      id:"sitSupport",
+      title:"Supported Sitting: Collapse vs Brace",
+      hint:"With age-appropriate support: does trunk stack? Is breathing easy? Watch for slump (collapse) vs rigid extension brace.",
+      expects:{
+        "0–3 months":"Not independent sitting; look for stacking attempts with support (less slump/arching over time).",
+        "3–6 months":"Improving stack; can sit with light pelvic support; less W-slump/arching.",
+        "6–9 months":"Toward late band: independent sitting with hands free and rotation to reach.",
+        "9–12 months":"Stable sitting with rotation and protective responses.",
+        "12–24 months":"Can sit upright for play; endurance and pressure strategy are key.",
+        "2–4 years":"Sustained upright sitting for play; note endurance/slump strategies."
+      }
+    },
+    {
+      id:"crossReachR",
+      title:"Cross-body Reach Right (midline → diagonal sling)",
+      hint:"In supine or sitting: offer toy across midline. Can they cross without rolling away or losing trunk organisation?",
+      expects:{
+        "0–3 months":"Hands to midline is key; crossing midline is emerging. Persistent one-hand dominance is meaningful.",
+        "3–6 months":"Crosses midline with minimal trunk escape.",
+        "6–9 months":"Crosses easily; trunk stays organised.",
+        "9–12 months":"Strong diagonal control; should not need to roll away to reach.",
+        "12–24 months":"Crossing midline appears naturally in play tasks.",
+        "2–4 years":"Crossing midline is automatic in play (building/throwing/reaching)."
+      }
+    },
+    {
+      id:"crossReachL",
+      title:"Cross-body Reach Left (midline → diagonal sling)",
+      hint:"Compare to right side for asymmetry and avoidance of midline crossing.",
+      expects:{
+        "0–3 months":"Hands to midline is key; compare sides and look for symmetry.",
+        "3–6 months":"Crosses midline with minimal trunk escape.",
+        "6–9 months":"Crosses easily; trunk stays organised.",
+        "9–12 months":"Strong diagonal control.",
+        "12–24 months":"Crossing midline appears naturally in play tasks.",
+        "2–4 years":"Crossing midline is automatic in play."
+      }
+    }
+  ];
+
+  const state = {}; // testId -> score 0..3
+
+  function scoreColor(score){
+    if(score===0) return "var(--green)";
+    if(score===1) return "var(--yellow)";
+    if(score===2) return "var(--orange)";
+    return "var(--red)";
+  }
+
+  function renderTests(){
+    const holder=$("tests");
+    holder.innerHTML="";
+    const band=$("ageBand").value;
+
+    TESTS.forEach(t=>{
+      const div=document.createElement("div");
+      div.className="test";
+      div.innerHTML = `
+        <h3>${t.title}</h3>
+        <div class="hint">${t.hint}</div>
+        <div class="expect"><b>Age expectation (${band}):</b> ${t.expects[band] || ""}</div>
+        <div class="scoreRow">
+          <div class="scoreBtns" id="btns_${t.id}"></div>
+          <div class="badge" id="badge_${t.id}">Score: ${state[t.id] ?? 0}</div>
+        </div>
+        <div style="margin-top:10px">
+          <label style="margin:0 0 4px 0">Notes</label>
+          <textarea id="note_${t.id}" placeholder="Optional notes for this test..."></textarea>
+        </div>
+      `;
+      holder.appendChild(div);
+
+      const btnWrap = div.querySelector(`#btns_${t.id}`);
+      for(let s=0;s<=3;s++){
+        const b=document.createElement("button");
+        b.type="button";
+        b.className="scoreBtn";
+        b.textContent=String(s);
+        b.dataset.score=String(s);
+        b.dataset.active = (state[t.id]===s) ? "true" : "false";
+        if(state[t.id]===s){
+          b.style.background = scoreColor(s);
+          b.style.color = (s===1||s===2) ? "#1d1d1d" : "#fff";
+        }
+        b.addEventListener("click", ()=>{
+          state[t.id]=s;
+          // update visuals in this group
+          btnWrap.querySelectorAll("button.scoreBtn").forEach(x=>{
+            const xs=parseInt(x.dataset.score,10);
+            x.dataset.active = (xs===s) ? "true" : "false";
+            x.style.background = (xs===s) ? scoreColor(xs) : "#fff";
+            x.style.color = (xs===s) ? ((xs===1||xs===2) ? "#1d1d1d" : "#fff") : "#0f1b2d";
+          });
+          updateTotals();
+        });
+        btnWrap.appendChild(b);
+      }
+    });
+  }
+
+  function updateTotals(){
+    let total=0;
+    TESTS.forEach(t=>{
+      total += (state[t.id] ?? 0);
+      const badge = document.getElementById(`badge_${t.id}`);
+      if(badge) badge.textContent = `Score: ${state[t.id] ?? 0}`;
+    });
+
+    $("cciPill").textContent = `CCI: ${total} / 27`;
+
+    const sev = sevFromTotal(total);
+    $("sevPill").textContent = sev.label;
+
+    const overall = $("overallBadge");
+    overall.textContent = `Overall: ${sev.label}`;
+    overall.className = "badge " + sev.cls;
+
+    const bar = $("sevBar");
+    bar.style.width = sev.pct + "%";
+    bar.style.background = sev.color;
+
+    const band = $("ageBand").value;
+    $("bandText").textContent = `Age band selected: ${band}`;
+  }
+
+  function updateAgeAndBand(){
+    const age = calcAge($("dob").value, $("assessDate").value || todayISO());
+    if(!age){ $("ageText").value=""; return; }
+    const years = age.years;
+    const months = age.months;
+    $("ageText").value = (years>0) ? `${years}y ${months}m` : `${months}m`;
+
+    const suggested = pickBand(age.totalMonths);
+    // only auto-set if user hasn't touched band yet OR band empty
+    $("ageBand").value = suggested;
+    renderTests(); // updates expectations text
+    updateTotals();
+  }
+
+  function getTestNotes(){
+    const notes = {};
+    TESTS.forEach(t=>{
+      const el = document.getElementById(`note_${t.id}`);
+      notes[t.id] = el ? (el.value || "") : "";
+    });
+    return notes;
+  }
+
+  function buildReportHTML(){
+    const total = TESTS.reduce((sum,t)=> sum + (state[t.id] ?? 0), 0);
+    const sev = sevFromTotal(total);
+    const band = $("ageBand").value;
+    const date = $("assessDate").value || todayISO();
+    const dob = $("dob").value || "";
+    const ageTxt = $("ageText").value || "";
+    const chiro = ($("chiroName").value || "").trim();
+    const patient = ($("patientName").value || "").trim();
+    const overallNotes = ($("overallNotes").value || "").trim();
+    const testNotes = getTestNotes();
+
+    const rows = TESTS.map(t=>{
+      const s = state[t.id] ?? 0;
+      const col = (s===0) ? "#1fbf75" : (s===1) ? "#f7c948" : (s===2) ? "#f59f2a" : "#e64b3c";
+      const note = (testNotes[t.id] || "").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+      return `
+        <tr>
+          <td style="padding:10px;border-bottom:1px solid #e9eef8;"><b>${t.title}</b><div style="color:#5a6a85;font-size:12px;margin-top:2px">${t.expects[band] || ""}</div></td>
+          <td style="padding:10px;border-bottom:1px solid #e9eef8;text-align:center;">
+            <div style="display:inline-block;min-width:44px;padding:8px 10px;border-radius:12px;background:${col};color:${(s===1||s===2)?'#1d1d1d':'#fff'};font-weight:900">${s}</div>
+          </td>
+          <td style="padding:10px;border-bottom:1px solid #e9eef8;color:#0f1b2d;">${note || "<span style='color:#9aa8c0'>—</span>"}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const interp = interpretation(total);
+
+    return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MCIS Report – ${patient || "Patient"}</title>
+<style>
+  body{font-family:Arial,system-ui,-apple-system,Segoe UI,Roboto;margin:0;background:#fff;color:#0f1b2d}
+  .wrap{max-width:900px;margin:24px auto;padding:0 16px}
+  .header{border:1px solid #e3eaf7;border-radius:16px;padding:16px;background:linear-gradient(180deg,#ffffff,#fbfdff)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:42px;height:42px;border-radius:14px;background:radial-gradient(circle at 30% 30%,#4dafee,#8d4eaa)}
+  h1{margin:0;font-size:18px;color:#284389}
+  .sub{margin-top:4px;color:#5a6a85;font-size:13px}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:13px}
+  .meta div{padding:10px;border-radius:12px;background:#f7fbff;border:1px solid #e3eaf7}
+  .badge{display:inline-block;padding:8px 10px;border-radius:999px;font-weight:900;border:1px solid #e3eaf7}
+  .table{width:100%;border-collapse:collapse;margin-top:14px;border:1px solid #e3eaf7;border-radius:14px;overflow:hidden}
+  .table th{background:#f0f5ff;color:#284389;text-align:left;font-size:12px;padding:10px;border-bottom:1px solid #e3eaf7}
+  .noteBox{margin-top:14px;border:1px solid #e3eaf7;border-radius:14px;padding:12px;background:#fff}
+  .muted{color:#5a6a85;font-size:13px}
+  @media print{ .wrap{margin:0;max-width:none} }
+</style></head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand">
+      <div class="mark"></div>
+      <div>
+        <h1>Midline & Core Integration Screen (MCIS)</h1>
+        <div class="sub">Core Control Index (CCI): <b>${total} / 27</b> • <span class="badge" style="background:${sev.color};color:${(sev.label==="Yellow"||sev.label==="Orange")?"#1d1d1d":"#fff"};border-color:rgba(0,0,0,.08)">${sev.label}</span></div>
+      </div>
+    </div>
+    <div class="meta">
+      <div><b>Chiropractor:</b> ${chiro || "—"}<br><b>Patient:</b> ${patient || "—"}</div>
+      <div><b>Date:</b> ${date}<br><b>DOB:</b> ${dob || "—"}<br><b>Age:</b> ${ageTxt || "—"}<br><b>Age band:</b> ${band}</div>
+    </div>
+  </div>
+
+  <div class="noteBox">
+    <b>Interpretation</b>
+    <div class="muted" style="margin-top:6px">${interp}</div>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th style="width:55%">Test + age expectation</th>
+        <th style="width:10%;text-align:center">Score</th>
+        <th style="width:35%">Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows}
+    </tbody>
+  </table>
+
+  <div class="noteBox">
+    <b>Overall notes</b>
+    <div class="muted" style="margin-top:6px">${(overallNotes||"—").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>")}</div>
+  </div>
+
+  <div class="muted" style="margin:14px 2px 0">
+    Scoring: 0 = Green (age-appropriate), 1 = Yellow (mild), 2 = Orange (moderate), 3 = Red (marked). This tool supports tracking change over time.
+  </div>
+</div>
+</body></html>`;
+  }
+
+  function downloadReport(){
+    const patient = ($("patientName").value || "Patient").trim().replace(/[^a-z0-9\-\s]/gi,"").replace(/\s+/g,"_");
+    const date = ($("assessDate").value || todayISO());
+    const filename = `MCIS_Report_${patient}_${date}.html`;
+    const html = buildReportHTML();
+    const blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 800);
+  }
+
+  function generatePreview(){
+    $("reportPreview").innerHTML = buildReportHTML()
+      .replace(/^[\s\S]*<body>/i,"")
+      .replace(/<\/body>[\s\S]*$/i,"");
+  }
+
+  function resetAll(){
+    $("chiroName").value="";
+    $("patientName").value="";
+    $("dob").value="";
+    $("overallNotes").value="";
+    TESTS.forEach(t=> state[t.id]=0);
+    renderTests();
+    updateTotals();
+    $("reportPreview").innerHTML = `<div class="muted">Click <b>Generate report</b> to preview your formatted report here.</div>`;
+  }
+
+  // Init
+  (function init(){
+    $("assessDate").value = todayISO();
+    // populate ageBand
+    bands.forEach(b=>{
+      const opt=document.createElement("option");
+      opt.value=b; opt.textContent=b;
+      $("ageBand").appendChild(opt);
+    });
+    $("ageBand").value = "3–6 months";
+
+    // default all scores to 0
+    TESTS.forEach(t=> state[t.id]=0);
+
+    renderTests();
+    updateTotals();
+
+    $("dob").addEventListener("change", updateAgeAndBand);
+    $("assessDate").addEventListener("change", updateAgeAndBand);
+    $("ageBand").addEventListener("change", ()=>{ renderTests(); updateTotals(); });
+
+    $("btnGenerate").addEventListener("click", generatePreview);
+    $("btnDownload").addEventListener("click", ()=>{ generatePreview(); downloadReport(); });
+    $("btnReset").addEventListener("click", resetAll);
+  })();
+</script>
+</body>
+</html>

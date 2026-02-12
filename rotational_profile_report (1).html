@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Connected Paediatrics – Rotational Profile Report</title>
+<style>
+  :root {
+    --cp-light:#4dafee;
+    --cp-navy:#284389;
+    --cp-purple:#8d4eaa;
+    --ink:#102033;
+    --muted:#667085;
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --line:#e7ecf3;
+    --green:#16a34a;
+    --yellow:#f59e0b;
+    --red:#ef4444;
+    --chip:#f1f5f9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  .wrap{max-width:1080px;margin:28px auto;padding:0 18px 40px;}
+  .topbar{background:linear-gradient(135deg,var(--cp-navy),#1b2f5f);border-radius:18px;padding:18px 18px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 30px rgba(16,32,51,.15);}
+  .brand{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+  .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--cp-light),var(--cp-purple));display:grid;place-items:center;color:white;font-weight:800;letter-spacing:.5px;}
+  .brand h1{margin:0;font-size:18px;line-height:1.15;color:#fff;}
+  .brand p{margin:4px 0 0;color:rgba(255,255,255,.75);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  button{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+  .btn-primary{background:var(--cp-light);color:#062033}
+  .btn-secondary{background:rgba(255,255,255,.14);color:#fff;backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,.18)}
+  .grid{display:grid;grid-template-columns: 420px 1fr;gap:18px;margin-top:18px;}
+  @media (max-width: 980px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 25px rgba(16,32,51,.06);}
+  .card .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card .hd h2{margin:0;font-size:14px;color:var(--cp-navy);letter-spacing:.2px}
+  .card .bd{padding:14px 16px;}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+  input,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.35}
+  .tests{display:grid;grid-template-columns:1fr;gap:12px}
+  .test{border:1px solid var(--line);border-radius:16px;padding:12px;background:linear-gradient(180deg,#ffffff,#fbfdff)}
+  .test .tline{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .test h3{margin:0;font-size:13px;color:var(--ink)}
+  .chip{background:var(--chip);border:1px solid var(--line);color:var(--muted);font-size:12px;border-radius:999px;padding:6px 10px;white-space:nowrap}
+  .minirow{display:grid;grid-template-columns: 1fr 120px;gap:10px;align-items:end;margin-top:8px}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;border:1px solid var(--line)}
+  .b-green{background:rgba(22,163,74,.12);color:var(--green);border-color:rgba(22,163,74,.2)}
+  .b-yellow{background:rgba(245,158,11,.14);color:#b45309;border-color:rgba(245,158,11,.25)}
+  .b-red{background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.22)}
+  .b-gray{background:#f8fafc;color:#475569}
+  .preview{padding:16px}
+  .report{background:#fff;border-radius:18px;border:1px solid var(--line);overflow:hidden}
+  .r-head{padding:18px 18px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .r-brand{display:flex;gap:12px;align-items:center}
+  .r-brand .r-logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--cp-light),var(--cp-purple));display:grid;place-items:center;color:#fff;font-weight:900}
+  .r-title{margin:0;font-size:16px;color:var(--cp-navy)}
+  .r-sub{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .meta{display:flex;flex-direction:column;gap:4px;min-width:220px;text-align:right}
+  .meta div{font-size:12px;color:var(--muted)}
+  .meta b{color:var(--ink)}
+  .r-body{padding:16px 18px 18px}
+  .summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .sumcard{flex:1;min-width:220px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#fbfdff}
+  .sumcard h4{margin:0 0 6px;font-size:12px;color:var(--muted)}
+  .sumcard .big{font-size:22px;font-weight:900;color:var(--cp-navy)}
+  table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:14px}
+  th,td{padding:10px 10px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:top}
+  th{background:#f8fafc;color:#334155;text-align:left;font-size:12px}
+  tr:last-child td{border-bottom:none}
+  .statusDot{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:8px;vertical-align:middle}
+  .dotG{background:var(--green)}
+  .dotY{background:var(--yellow)}
+  .dotR{background:var(--red)}
+  .dotGray{background:#94a3b8}
+  .note{margin-top:12px;border-left:4px solid var(--cp-light);padding:10px 12px;background:#f0f8ff;border-radius:12px}
+  .note p{margin:0;color:#26445f;font-size:12.5px;line-height:1.45}
+  .small{font-size:11.5px;color:var(--muted)}
+  .footer{margin-top:10px;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">CP</div>
+      <div style="min-width:0">
+        <h1>Rotational Profile • Lower Limb Alignment Report</h1>
+        <p>Connected Paediatrics • Clinic-ready PDF report (downloads to your device)</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-secondary" id="btnReset" type="button">Reset</button>
+      <button class="btn-primary" id="btnDownload" type="button">Download PDF</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="hd"><h2>Patient details</h2><span class="chip" id="deviceDateChip"></span></div>
+      <div class="bd">
+        <div class="row">
+          <div>
+            <label>Chiropractor name</label>
+            <input id="chiroName" placeholder="e.g., Mike Marinus"/>
+          </div>
+          <div>
+            <label>Patient name</label>
+            <input id="patientName" placeholder="e.g., Ava Smith"/>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Age</label>
+            <input id="ageYears" type="number" min="0" step="1" placeholder="Years (e.g., 4)"/>
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <input id="ageMonths" type="number" min="0" max="11" step="1" placeholder="Additional months (0–11)"/>
+          </div>
+        </div>
+
+        <div class="hint">
+          Enter measurements below. The app assigns a traffic-light rating per item:
+          <b style="color:var(--green)">Green</b> = within expected range for age,
+          <b style="color:#b45309">Yellow</b> = moderate deviation,
+          <b style="color:var(--red)">Red</b> = marked deviation.
+          <br/><br/>
+          <span class="small">Note: This tool supports documentation and communication. Clinical decisions should consider symptoms, function, gait, and red flags.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card preview">
+      <div class="report" id="reportPreview">
+        <div class="r-head">
+          <div class="r-brand">
+            <div class="r-logo">CP</div>
+            <div>
+              <p class="r-title">Lower Limb Rotational Profile Report</p>
+              <p class="r-sub">Rotational + angular profile (traffic light summary)</p>
+            </div>
+          </div>
+          <div class="meta">
+            <div><b id="metaPatient">Patient:</b> <span id="metaPatientVal">—</span></div>
+            <div><b id="metaAge">Age:</b> <span id="metaAgeVal">—</span></div>
+            <div><b id="metaDate">Date:</b> <span id="metaDateVal">—</span></div>
+            <div><b id="metaChiro">Chiropractor:</b> <span id="metaChiroVal">—</span></div>
+          </div>
+        </div>
+        <div class="r-body">
+          <div class="summary">
+            <div class="sumcard">
+              <h4>Overall profile</h4>
+              <div class="big" id="overallLabel">—</div>
+              <div class="small" id="overallHint">Complete the inputs to generate a summary.</div>
+            </div>
+            <div class="sumcard">
+              <h4>Key driver (most abnormal)</h4>
+              <div class="big" id="driverLabel">—</div>
+              <div class="small" id="driverHint">—</div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th style="width:34%">Test</th>
+                <th style="width:18%">Input</th>
+                <th style="width:22%">Expected (age)</th>
+                <th style="width:26%">Rating</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+
+          <div class="note">
+            <p id="interpretationText">
+              This report summarises the child’s rotational profile (hip rotation, tibial torsion measures, and foot progression) plus lower limb angulation (genu varum/valgum). Use it to explain whether the alignment is within an expected developmental window, or whether the deviation is large enough to warrant closer monitoring, targeted exercise, or referral depending on the overall clinical picture.
+            </p>
+          </div>
+
+          <div class="footer">
+            Connected Paediatrics • Rotational Profile Tool • PDF generated from device date/time.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <div class="hd"><h2>Rotational + angular profile inputs</h2><span class="chip">Degrees (°) unless noted</span></div>
+    <div class="bd">
+      <div class="tests" id="tests"></div>
+    </div>
+  </div>
+</div>
+
+<!-- html2pdf bundle (includes jsPDF + html2canvas). Works offline if you have internet once; for fully-offline use, download the libs and reference locally. -->
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<script>
+/* -------------------------------
+   Helpers & normative ranges
+--------------------------------*/
+function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
+function toNum(v){ const n=parseFloat(v); return Number.isFinite(n)? n : null; }
+function ageInMonths() {
+  const y=toNum(document.getElementById('ageYears').value)||0;
+  const m=toNum(document.getElementById('ageMonths').value)||0;
+  return (y*12)+m;
+}
+function formatAge(mo) {
+  const y = Math.floor(mo/12);
+  const m = mo%12;
+  if (y===0) return `${m} mo`;
+  if (m===0) return `${y} y`;
+  return `${y} y ${m} mo`;
+}
+function nowLocalDateString() {
+  const d=new Date();
+  return d.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'2-digit'});
+}
+function statusBadge(status) {
+  if(status==='green') return '<span class="badge b-green"><span class="statusDot dotG"></span>Green</span>';
+  if(status==='yellow') return '<span class="badge b-yellow"><span class="statusDot dotY"></span>Yellow</span>';
+  if(status==='red') return '<span class="badge b-red"><span class="statusDot dotR"></span>Red</span>';
+  return '<span class="badge b-gray"><span class="statusDot dotGray"></span>—</span>';
+}
+function statusRank(status) {
+  if(status==='red') return 3;
+  if(status==='yellow') return 2;
+  if(status==='green') return 1;
+  return 0;
+}
+
+/* Normative windows (clinic-friendly) based on common paediatric references (Staheli/POSNA/AAFP/Orthobullets).
+   We keep it simple: select an age band -> expected range.
+   Scoring: outside range by <= 10° => yellow; > 10° => red (distances: <=2cm yellow, >2cm red).
+*/
+function expectedRanges(mo) {
+  // age bands
+  if (mo < 36) { // 0–2y11m
+    return {
+      hipIR: [30, 60],
+      hipER: [50, 90],
+      fpa:   [-5, 15],
+      tfa:   [-30, 20],
+      tma:   [0, 30],
+      tibiofemoral: [-10, 5], // varus negative in infants; by ~2y near neutral
+      imd: [0, 6], // intermalleolar distance (cm) typically small at this age
+      icd: [0, 2]  // intercondylar distance (cm)
+    };
+  } else if (mo < 72) { // 3–5y11m
+    return {
+      hipIR: [30, 70],
+      hipER: [30, 70],
+      fpa:   [-2, 12],
+      tfa:   [-5, 30],
+      tma:   [10, 35],
+      tibiofemoral: [0, 20], // physiologic valgus peak 3–4y
+      imd: [0, 8],
+      icd: [0, 1]
+    };
+  } else if (mo < 120) { // 6–9y11m
+    return {
+      hipIR: [25, 65],
+      hipER: [20, 60],
+      fpa:   [-2, 12],
+      tfa:   [0, 30],
+      tma:   [15, 35],
+      tibiofemoral: [0, 12],
+      imd: [0, 8],
+      icd: [0, 1]
+    };
+  } else { // 10y+
+    return {
+      hipIR: [25, 65],
+      hipER: [20, 55],
+      fpa:   [-2, 12],
+      tfa:   [5, 30],
+      tma:   [15, 35],
+      tibiofemoral: [0, 12],
+      imd: [0, 8],
+      icd: [0, 1]
+    };
+  }
+}
+function rateValue(value, expected, unit) {
+  if(value===null) return {status:null, delta:null};
+  const lo=expected[0], hi=expected[1];
+  if(value>=lo && value<=hi) return {status:'green', delta:0};
+  const delta = (value<lo)? (lo-value) : (value-hi);
+  const yellowLimit = (unit==='cm') ? 2 : 10;
+  return {status: (delta<=yellowLimit ? 'yellow' : 'red'), delta:delta};
+}
+function fmtRange(r, unit='°') { return `${r[0]}–${r[1]}${unit}`; }
+
+/* -------------------------------
+   Test definitions (inputs)
+--------------------------------*/
+const TESTS = [
+  {
+    id:'hipIR_L', title:'Hip internal rotation (prone) – Left', key:'hipIR', unit:'°',
+    inputLabel:'Degrees (°)',
+  },
+  {
+    id:'hipIR_R', title:'Hip internal rotation (prone) – Right', key:'hipIR', unit:'°',
+    inputLabel:'Degrees (°)',
+  },
+  {
+    id:'hipER_L', title:'Hip external rotation (prone) – Left', key:'hipER', unit:'°',
+    inputLabel:'Degrees (°)',
+  },
+  {
+    id:'hipER_R', title:'Hip external rotation (prone) – Right', key:'hipER', unit:'°',
+    inputLabel:'Degrees (°)',
+  },
+  {
+    id:'tfa_L', title:'Thigh–foot angle (prone) – Left', key:'tfa', unit:'°',
+    inputLabel:'Degrees (°) (negative = internal)',
+  },
+  {
+    id:'tfa_R', title:'Thigh–foot angle (prone) – Right', key:'tfa', unit:'°',
+    inputLabel:'Degrees (°) (negative = internal)',
+  },
+  {
+    id:'tma_L', title:'Transmalleolar axis – Left', key:'tma', unit:'°',
+    inputLabel:'Degrees (°) external',
+  },
+  {
+    id:'tma_R', title:'Transmalleolar axis – Right', key:'tma', unit:'°',
+    inputLabel:'Degrees (°) external',
+  },
+  {
+    id:'fpa_L', title:'Foot progression angle (gait) – Left', key:'fpa', unit:'°',
+    inputLabel:'Degrees (°) (negative = in-toe)',
+  },
+  {
+    id:'fpa_R', title:'Foot progression angle (gait) – Right', key:'fpa', unit:'°',
+    inputLabel:'Degrees (°) (negative = in-toe)',
+  },
+  {
+    id:'tibio_L', title:'Tibiofemoral angle (genu valgum/varum) – Left', key:'tibiofemoral', unit:'°',
+    inputLabel:'Degrees (°) (negative = varus)',
+  },
+  {
+    id:'tibio_R', title:'Tibiofemoral angle (genu valgum/varum) – Right', key:'tibiofemoral', unit:'°',
+    inputLabel:'Degrees (°) (negative = varus)',
+  },
+  {
+    id:'imd', title:'Intermalleolar distance (standing, knees together)', key:'imd', unit:'cm',
+    inputLabel:'Distance (cm)',
+  },
+  {
+    id:'icd', title:'Intercondylar distance (standing, ankles together)', key:'icd', unit:'cm',
+    inputLabel:'Distance (cm)',
+  },
+];
+
+/* -------------------------------
+   Render inputs
+--------------------------------*/
+function renderTests() {
+  const holder=document.getElementById('tests');
+  holder.innerHTML='';
+  TESTS.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='test';
+    el.innerHTML = `
+      <div class="tline">
+        <div>
+          <h3>${t.title}</h3>
+          <div class="small">Records the rotational/angulation component relevant to toeing and knee alignment.</div>
+        </div>
+        <div class="chip" id="${t.id}_expected">Expected: —</div>
+      </div>
+      <div class="minirow">
+        <div>
+          <label>${t.inputLabel}</label>
+          <input id="${t.id}_val" inputmode="decimal" placeholder="e.g., 45" />
+        </div>
+        <div>
+          <label>Rating</label>
+          <div id="${t.id}_badge">${statusBadge(null)}</div>
+        </div>
+      </div>
+    `;
+    holder.appendChild(el);
+  });
+}
+renderTests();
+
+/* -------------------------------
+   Update preview + scoring
+--------------------------------*/
+function computeAndRender() {
+  const mo=ageInMonths();
+  const ranges=expectedRanges(mo);
+
+  // header meta
+  const p=document.getElementById('patientName').value.trim();
+  const c=document.getElementById('chiroName').value.trim();
+  document.getElementById('metaPatientVal').textContent = p || '—';
+  document.getElementById('metaChiroVal').textContent = c || '—';
+  document.getElementById('metaDateVal').textContent = nowLocalDateString();
+  document.getElementById('metaAgeVal').textContent = (mo>0)? formatAge(mo) : '—';
+
+  // results
+  const rows=[];
+  let worst={rank:0, title:'—', hint:'—'};
+  let totalRank=0, counted=0;
+
+  TESTS.forEach(t=>{
+    const expected=ranges[t.key];
+    const expText = fmtRange(expected, t.unit);
+    const expChip = document.getElementById(`${t.id}_expected`);
+    if(expChip) expChip.textContent = `Expected: ${expText}`;
+
+    const value=toNum(document.getElementById(`${t.id}_val`).value);
+    const r=rateValue(value, expected, t.unit==='cm'?'cm':'deg');
+    const badge=document.getElementById(`${t.id}_badge`);
+    if(badge) badge.innerHTML = statusBadge(r.status);
+
+    const rank=statusRank(r.status);
+    if(r.status) {
+      totalRank += rank;
+      counted += 1;
+      if(rank>worst.rank) {
+        worst={rank:rank, title:t.title, hint:`Measured ${value}${t.unit} vs expected ${expText}.`};
+      }
+    }
+
+    rows.push({
+      test:t.title,
+      input:(value===null? '—' : `${value}${t.unit}`),
+      expected:expText,
+      status:r.status
+    });
+  });
+
+  // overall label
+  let overall='—', overallHint='Complete the inputs to generate a summary.';
+  if(counted>0) {
+    const avg=totalRank/counted;
+    if(avg<=1.35) { overall='Mostly within expected range'; overallHint='Findings are broadly age-appropriate. Monitor alongside symptoms/function.'; }
+    else if(avg<=2.2) { overall='Mixed / moderately atypical'; overallHint='One or more segments deviate moderately from typical ranges for age.'; }
+    else { overall='Markedly atypical profile'; overallHint='Large deviations present. Consider closer follow-up and appropriate escalation/referral if clinically indicated.'; }
+  }
+  document.getElementById('overallLabel').textContent = overall;
+  document.getElementById('overallHint').textContent = overallHint;
+
+  document.getElementById('driverLabel').textContent = worst.title;
+  document.getElementById('driverHint').textContent = worst.hint;
+
+  // table render
+  const body=document.getElementById('resultsBody');
+  body.innerHTML='';
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    const dotClass = r.status==='green'?'dotG':(r.status==='yellow'?'dotY':(r.status==='red'?'dotR':'dotGray'));
+    const label = r.status ? (r.status.charAt(0).toUpperCase()+r.status.slice(1)) : '—';
+    tr.innerHTML = `
+      <td><span class="statusDot ${dotClass}"></span>${r.test}</td>
+      <td>${r.input}</td>
+      <td>${r.expected}</td>
+      <td>${label}</td>
+    `;
+    body.appendChild(tr);
+  });
+}
+
+function bindAll() {
+  const ids=['chiroName','patientName','ageYears','ageMonths', ...TESTS.map(t=>`${t.id}_val`)];
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input', computeAndRender);
+  });
+}
+bindAll();
+
+// device date chip
+document.getElementById('deviceDateChip').textContent = `Device date: ${nowLocalDateString()}`;
+
+// initial render
+computeAndRender();
+
+/* -------------------------------
+   Download PDF
+--------------------------------*/
+function safeFileName(s) {
+  return (s||'').toString().trim().replace(/\s+/g,'_').replace(/[^a-zA-Z0-9_\-]/g,'').slice(0,60) || 'report';
+}
+
+document.getElementById('btnDownload').addEventListener('click', () => {
+  const report=document.getElementById('reportPreview');
+  const patient=safeFileName(document.getElementById('patientName').value);
+  const dateStr=new Date().toISOString().slice(0,10);
+  const fname=`Rotational_Profile_${patient}_${dateStr}.pdf`;
+
+  // html2pdf options
+  const opt={
+    margin: [10, 10, 10, 10],
+    filename: fname,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  if(typeof html2pdf === 'undefined') {
+    alert('PDF engine failed to load. If you are offline, connect once or download html2pdf.js locally and reference it in the HTML.');
+    return;
+  }
+  html2pdf().set(opt).from(report).save();
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  document.querySelectorAll('input').forEach(i=> i.value='');
+  computeAndRender();
+});
+</script>
+</body>
+</html>
